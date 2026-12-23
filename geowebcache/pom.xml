@@ -4,7 +4,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>org.geowebcache</groupId>
   <artifactId>geowebcache</artifactId>
-  <version>2.0.2-NIVA</version>
+  <version>${revision}</version>
   <packaging>pom</packaging>
   <!-- GWC VERSION -->
   <name>geowebcache</name>
@@ -28,6 +28,7 @@
     <module>swiftblob</module>
     <module>mbtiles</module>
     <module>gcsblob</module>
+    <module>hazelcast</module>
   </modules>
 
   <scm>
@@ -38,18 +39,24 @@
 
   <distributionManagement>
     <repository>
-      <id>github</id>
-      <name>GitHub Packages NIVANorge</name>
-      <url>https://maven.pkg.github.com/nivanorge/maven</url>
+      <id>nexus</id>
+      <name>OSGeo GeoServer Release Repository</name>
+      <url>https://repo.osgeo.org/repository/Geoserver-releases/</url>
     </repository>
+    <snapshotRepository>
+      <id>nexus</id>
+      <name>OSGeo GeoServer Snapshot Repository</name>
+      <url>https://repo.osgeo.org/repository/geoserver-snapshots/</url>
+    </snapshotRepository>
   </distributionManagement>
 
   <properties>
-    <gt.version>35.6-NIVA</gt.version>
-    <spring.version>7.0.7</spring.version>
-    <spring.security.version>7.0.5</spring.security.version>
+    <revision>2.0.4-SNAPSHOT</revision>
+    <gt.version>35.4-SNAPSHOT</gt.version>
+    <spring.version>7.1.0</spring.version>
+    <spring.security.version>7.2.0</spring.security.version>
     <xstream.version>1.4.21</xstream.version>
-    <cloud-dependencies-bom.version>1.0.2</cloud-dependencies-bom.version>
+    <cloud-dependencies-bom.version>1.1.1</cloud-dependencies-bom.version>
     <commons-codec.version>1.22.0</commons-codec.version>
     <commons-fileupload.version>2.0.0-M5</commons-fileupload.version>
     <hamcrest.version>3.0</hamcrest.version>
@@ -58,7 +65,7 @@
     <jalopy.srcExcludesPattern>disabled</jalopy.srcExcludesPattern>
     <test.maxHeapSize>64M</test.maxHeapSize>
     <maven.test.jvmargs></maven.test.jvmargs>
-    <hazelcast.version>5.3.8</hazelcast.version>
+    <hazelcast.version>5.7.0</hazelcast.version>
     <joda-time.version>2.14.1</joda-time.version>
     <spotless.action>apply</spotless.action>
     <spotless.apply.skip>false</spotless.apply.skip>
@@ -408,6 +415,12 @@
         </plugin>
 
         <plugin>
+          <groupId>org.codehaus.mojo</groupId>
+          <artifactId>flatten-maven-plugin</artifactId>
+          <version>1.7.3</version>
+        </plugin>
+
+        <plugin>
           <groupId>org.commonjava.maven.plugins</groupId>
           <artifactId>directory-maven-plugin</artifactId>
           <version>0.3.1</version>
@@ -596,8 +609,8 @@
             <descriptor>release/src.xml</descriptor>
             <descriptor>release/war.xml</descriptor>
             <descriptor>release/doc.xml</descriptor>
+            <descriptor>release/xsddoc.xml</descriptor>
           </descriptors>
-          <finalName>geowebcache-2.0-SNAPSHOT</finalName>
           <outputDirectory>${project.build.directory}/release</outputDirectory>
         </configuration>
       </plugin>
@@ -624,6 +637,55 @@
             <enabled>true</enabled>
             <indexFile>${project.basedir}/.spotless-index</indexFile>
           </upToDateChecking>
+        </configuration>
+      </plugin>
+
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>xml-maven-plugin</artifactId>
+        <version>1.2.1</version>
+        <executions>
+          <execution>
+            <goals>
+              <goal>transform</goal>
+            </goals>
+          </execution>
+        </executions>
+        <dependencies>
+          <dependency>
+            <groupId>xalan</groupId>
+            <artifactId>xalan</artifactId>
+            <version>2.7.3</version>
+          </dependency>
+          <dependency>
+            <groupId>xalan</groupId>
+            <artifactId>serializer</artifactId>
+            <version>2.7.3</version>
+          </dependency>
+        </dependencies>
+        <inherited>false</inherited>
+        <configuration>
+          <transformationSets>
+            <transformationSet>
+              <dir>core/src/main/resources/org/geowebcache/config</dir>
+              <includes>
+                <include>geowebcache.xsd</include>
+              </includes>
+              <stylesheet>release/xs3p/xs3p.xsl</stylesheet>
+              <outputDir>${project.build.directory}/schema</outputDir>
+              <fileMappers>
+                <fileMapper implementation="org.codehaus.plexus.components.io.filemappers.MergeFileMapper">
+                  <targetName>index.html</targetName>
+                </fileMapper>
+              </fileMappers>
+              <parameters>
+                <parameter>
+                  <name>title</name>
+                  <value>GeoWebCache Configuration Schema</value>
+                </parameter>
+              </parameters>
+            </transformationSet>
+          </transformationSets>
         </configuration>
       </plugin>
 
@@ -663,6 +725,31 @@
             </configuration>
           </execution>
         </executions>
+      </plugin>
+
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>flatten-maven-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>flatten</id>
+            <phase>process-resources</phase>
+            <goals>
+              <goal>flatten</goal>
+            </goals>
+          </execution>
+          <execution>
+            <id>flatten-clean</id>
+            <phase>clean</phase>
+            <goals>
+              <goal>clean</goal>
+            </goals>
+          </execution>
+        </executions>
+        <configuration>
+          <flattenMode>resolveCiFriendliesOnly</flattenMode>
+          <updatePomFile>true</updatePomFile>
+        </configuration>
       </plugin>
     </plugins>
   </build>
