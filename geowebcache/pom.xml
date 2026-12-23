@@ -39,20 +39,15 @@
 
   <distributionManagement>
     <repository>
-      <id>nexus</id>
-      <name>OSGeo GeoServer Release Repository</name>
-      <url>https://repo.osgeo.org/repository/Geoserver-releases/</url>
+      <id>github</id>
+      <name>GitHub Packages NIVANorge</name>
+      <url>https://maven.pkg.github.com/nivanorge/maven</url>
     </repository>
-    <snapshotRepository>
-      <id>nexus</id>
-      <name>OSGeo GeoServer Snapshot Repository</name>
-      <url>https://repo.osgeo.org/repository/geoserver-snapshots/</url>
-    </snapshotRepository>
   </distributionManagement>
 
   <properties>
-    <revision>2.0.4-SNAPSHOT</revision>
-    <gt.version>35.4-SNAPSHOT</gt.version>
+    <revision>2.0.3-NIVA</revision>
+    <gt.version>35.8-NIVA</gt.version>
     <spring.version>7.1.0</spring.version>
     <spring.security.version>7.2.0</spring.security.version>
     <xstream.version>1.4.21</xstream.version>
